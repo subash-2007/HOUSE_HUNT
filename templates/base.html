@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HomeHunt - Find Your Perfect Rental Home{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom styling -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Header Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="fa-solid fa-house-chimney text-primary-custom me-2" style="color: #38bdf8 !important;"></i>Home<span>Hunt</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'home' %}active{% endif %}" href="{{ url_for('index') }}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'about' %}active{% endif %}" href="{{ url_for('about') }}">About Us</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'contact' %}active{% endif %}" href="{{ url_for('contact') }}">Contact</a>
+                    </li>
+                    {% if session.get('admin_logged_in') %}
+                        <li class="nav-item ms-lg-3">
+                            <a class="btn btn-primary-custom py-2 px-3" href="{{ url_for('admin_dashboard') }}">
+                                <i class="fa-solid fa-gauge me-1"></i> Admin Panel
+                            </a>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            <a class="nav-link text-warning" href="{{ url_for('admin_logout') }}">
+                                <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+                            </a>
+                        </li>
+                    {% elif session.get('user_logged_in') %}
+                        <li class="nav-item ms-lg-3 text-white-50">
+                            <i class="fa-solid fa-circle-user me-1" style="color: #38bdf8 !important;"></i> Hello, <span class="text-white fw-bold">{{ session.get('user_name') }}</span>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            <a class="nav-link text-warning" href="{{ url_for('logout') }}">
+                                <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item ms-lg-3">
+                            <a class="btn btn-primary-custom py-2 px-3" href="{{ url_for('login') }}">
+                                <i class="fa-solid fa-right-to-bracket me-1"></i> Login / Register
+                            </a>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            <a class="nav-link text-white-50" href="{{ url_for('admin_login') }}">
+                                <i class="fa-solid fa-lock me-1"></i> Admin
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container mt-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show alert-custom" role="alert">
+                        <i class="fa-solid {% if category == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Block -->
+    <main class="flex-grow-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-custom">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <h5 class="fw-bold mb-3"><i class="fa-solid fa-house-chimney text-primary-custom me-2" style="color: #38bdf8 !important;"></i>Home<span style="color: #38bdf8;">Hunt</span></h5>
+                    <p class="text-white-50 mb-3">HomeHunt makes finding your dream rental house fast, easy, and completely hassle-free. Browse premium listings, villas, apartments, and studios all in one place.</p>
+                    <div class="d-flex gap-3 mt-3">
+                        <a href="#" class="fs-5 text-white-50 hover-text-white"><i class="fa-brands fa-facebook"></i></a>
+                        <a href="#" class="fs-5 text-white-50 hover-text-white"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#" class="fs-5 text-white-50 hover-text-white"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="fs-5 text-white-50 hover-text-white"><i class="fa-brands fa-linkedin"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-2">
+                        <li><a href="{{ url_for('index') }}">Browse Houses</a></li>
+                        <li><a href="{{ url_for('about') }}">About Company</a></li>
+                        <li><a href="{{ url_for('contact') }}">Contact Page</a></li>
+                        <li><a href="{{ url_for('admin_login') }}">Admin Area</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5>Popular Locations</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-2 text-white-50">
+                        <li><i class="fa-solid fa-location-dot me-2 text-primary-custom" style="color: #38bdf8 !important;"></i>Chennai, TN</li>
+                        <li><i class="fa-solid fa-location-dot me-2 text-primary-custom" style="color: #38bdf8 !important;"></i>Coimbatore, TN</li>
+                        <li><i class="fa-solid fa-location-dot me-2 text-primary-custom" style="color: #38bdf8 !important;"></i>Salem, TN</li>
+                        <li><i class="fa-solid fa-location-dot me-2 text-primary-custom" style="color: #38bdf8 !important;"></i>Madurai, TN</li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5>Subscribe to Alerts</h5>
+                    <p class="text-white-50 mb-3">Get notifications when new rental properties match your search.</p>
+                    <div class="input-group">
+                        <input type="email" class="form-control" placeholder="Your email address" style="border-radius: 8px 0 0 8px; border: none;">
+                        <button class="btn btn-primary-custom" type="button" style="border-radius: 0 8px 8px 0;"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div class="row footer-bottom">
+                <div class="col-md-6 text-center text-md-start text-white-50">
+                    <p class="mb-0">&copy; 2026 HomeHunt. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end text-white-50">
+                    <p class="mb-0">Designed with passion for modern real-estate.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS (includes Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

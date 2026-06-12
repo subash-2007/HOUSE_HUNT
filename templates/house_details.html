@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}{{ house.title }} - HomeHunt{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        
+        <!-- Breadcrumb & Back navigation -->
+        <div class="mb-4">
+            <a href="{{ url_for('index') }}" class="btn btn-dark-custom py-2 px-3 text-white">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to Listings
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Side: Property Details & Gallery -->
+            <div class="col-lg-8">
+                <!-- Title and Location Header -->
+                <div class="mb-4">
+                    <span class="badge bg-primary px-3 py-2 fs-6 mb-2">{{ house.house_type }}</span>
+                    <h1 class="fw-extrabold mb-1" style="font-size: 2.5rem;">{{ house.title }}</h1>
+                    <p class="fs-5 text-muted mb-0">
+                        <i class="fa-solid fa-location-dot text-danger me-1"></i> {{ house.location }}, Tamil Nadu
+                    </p>
+                </div>
+
+                <!-- Image Gallery Carousel -->
+                <div id="propertyGallery" class="carousel slide carousel-details mb-5" data-bs-ride="carousel">
+                    <div class="carousel-indicators">
+                        <button type="button" data-bs-target="#propertyGallery" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                        {% if extra_images %}
+                            {% for img in extra_images %}
+                                <button type="button" data-bs-target="#propertyGallery" data-bs-slide-to="{{ loop.index }}" aria-label="Slide {{ loop.index + 1 }}"></button>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    <div class="carousel-inner">
+                        <div class="carousel-item active">
+                            <img src="{{ url_for('static', filename='uploads/' + house.image) if house.image else 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80' }}" class="d-block w-100" alt="{{ house.title }} Main Image">
+                        </div>
+                        {% if extra_images %}
+                            {% for img in extra_images %}
+                                <div class="carousel-item">
+                                    <img src="{{ url_for('static', filename='uploads/' + img) }}" class="d-block w-100" alt="{{ house.title }} Gallery Image {{ loop.index }}">
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    {% if extra_images %}
+                    <button class="carousel-control-prev" type="button" data-bs-target="#propertyGallery" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#propertyGallery" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                    {% endif %}
+                </div>
+
+                <!-- Key Specifications Grid -->
+                <div class="row g-3 text-center mb-5">
+                    <div class="col-6 col-sm-3">
+                        <div class="p-3 border rounded-3 bg-white shadow-sm">
+                            <i class="fa-solid fa-bed text-primary-custom mb-2 fs-3" style="color: #2563eb !important;"></i>
+                            <h5 class="mb-0 fw-bold">{{ house.bedrooms }}</h5>
+                            <span class="text-muted fs-7">Bedrooms</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="p-3 border rounded-3 bg-white shadow-sm">
+                            <i class="fa-solid fa-bath text-primary-custom mb-2 fs-3" style="color: #2563eb !important;"></i>
+                            <h5 class="mb-0 fw-bold">{{ house.bathrooms }}</h5>
+                            <span class="text-muted fs-7">Bathrooms</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="p-3 border rounded-3 bg-white shadow-sm">
+                            <i class="fa-solid fa-ruler-combined text-primary-custom mb-2 fs-3" style="color: #2563eb !important;"></i>
+                            <h5 class="mb-0 fw-bold">{{ house.area_sqft }}</h5>
+                            <span class="text-muted fs-7">Sq Feet</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="p-3 border rounded-3 bg-white shadow-sm">
+                            <i class="fa-solid fa-tag text-primary-custom mb-2 fs-3" style="color: #2563eb !important;"></i>
+                            <h5 class="mb-0 fw-bold text-success">₹{{ "{:,.0f}".format(house.price) }}</h5>
+                            <span class="text-muted fs-7">Rent / Month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description Section -->
+                <div class="bg-white border rounded-3 p-4 mb-5 shadow-sm">
+                    <h3 class="fw-bold border-bottom pb-3 mb-3">About This Property</h3>
+                    <p class="text-secondary" style="font-size: 1.1rem; line-height: 1.8; white-space: pre-line;">{{ house.description }}</p>
+                </div>
+
+                <!-- Amenities Section -->
+                <div class="bg-white border rounded-3 p-4 mb-5 shadow-sm">
+                    <h3 class="fw-bold border-bottom pb-3 mb-3">Amenities Included</h3>
+                    <div class="pt-2">
+                        {% if amenities_list %}
+                            {% for amenity in amenities_list %}
+                                <span class="amenity-badge">
+                                    <i class="fa-solid fa-circle-check text-success"></i> {{ amenity.strip() }}
+                                </span>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted mb-0">No standard amenities listed for this property.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Side: Contact Owner & Enquiry Form -->
+            <div class="col-lg-4">
+                <div class="details-sidebar">
+                    
+                    <!-- Owner Contact Summary -->
+                    <div class="text-center border-bottom pb-4 mb-4">
+                        <div class="mb-3">
+                            <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px; font-size: 2.25rem; color: #2563eb;">
+                                <i class="fa-solid fa-user-tie"></i>
+                            </div>
+                        </div>
+                        <h4 class="fw-bold mb-1">Listed by Owner</h4>
+                        <h5 class="text-primary-custom fw-semibold mb-3">{{ owner_name }}</h5>
+                        
+                        <div class="d-flex flex-column gap-2 text-start">
+                            <a href="tel:{{ owner_phone }}" class="btn btn-outline-custom w-100 py-2">
+                                <i class="fa-solid fa-phone me-2"></i> Call Owner: {{ owner_phone }}
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Contact/Enquiry Form -->
+                    <div>
+                        <h4 class="fw-bold mb-3">Send Enquiry</h4>
+                        <form action="{{ url_for('submit_enquiry', house_id=house.id) }}" method="POST">
+                            
+                            <div class="mb-3">
+                                <label for="name" class="form-label form-label-custom">Your Name</label>
+                                <input type="text" class="form-control form-control-custom" id="name" name="name" required placeholder="John Doe">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label form-label-custom">Email Address</label>
+                                <input type="email" class="form-control form-control-custom" id="email" name="email" required placeholder="john@example.com">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="phone" class="form-label form-label-custom">Phone Number</label>
+                                <input type="tel" class="form-control form-control-custom" id="phone" name="phone" required placeholder="9876543210">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="message" class="form-label form-label-custom">Message</label>
+                                <textarea class="form-control form-control-custom" id="message" name="message" rows="4" required placeholder="I am interested in this rental property. Please contact me with more information."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary-custom w-100 py-3 mt-2">
+                                <i class="fa-solid fa-paper-plane me-2"></i> Contact Owner
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

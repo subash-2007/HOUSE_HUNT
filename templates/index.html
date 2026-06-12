@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}HomeHunt - Find Your Perfect Rental Home{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="hero-banner text-center">
+    <div class="container py-4">
+        <h1 class="hero-title text-white mb-3">Find Your Next Dream Home</h1>
+        <p class="hero-subtitle mb-4">Discover premium rental villas, apartments, independent houses, and studios across Tamil Nadu.</p>
+    </div>
+</section>
+
+<!-- Search & Filter Container (Glassmorphism overlap) -->
+<div class="container">
+    <div class="search-container">
+        <form id="filter-form" onsubmit="event.preventDefault();">
+            <div class="row g-3">
+                <!-- Live Search Bar -->
+                <div class="col-lg-4 col-md-12">
+                    <label for="search-input" class="form-label form-label-custom"><i class="fa-solid fa-magnifying-glass me-1"></i> Search Properties</label>
+                    <input type="text" id="search-input" class="form-control form-control-custom" placeholder="Search by name, location, or type...">
+                </div>
+                
+                <!-- House Type Filter -->
+                <div class="col-lg-2 col-md-4">
+                    <label for="filter-type" class="form-label form-label-custom"><i class="fa-solid fa-building me-1"></i> House Type</label>
+                    <select id="filter-type" class="form-select form-control-custom">
+                        <option value="any">Any Type</option>
+                        <option value="Apartment">Apartment</option>
+                        <option value="Villa">Villa</option>
+                        <option value="Independent House">Independent House</option>
+                        <option value="Studio">Studio</option>
+                    </select>
+                </div>
+
+                <!-- Rent Range Filter -->
+                <div class="col-lg-2 col-md-4">
+                    <label for="filter-price" class="form-label form-label-custom"><i class="fa-solid fa-indian-rupee-sign me-1"></i> Rent Range</label>
+                    <select id="filter-price" class="form-select form-control-custom">
+                        <option value="any">Any Price</option>
+                        <option value="0-10000">Under ₹10,000</option>
+                        <option value="10000-25000">₹10,000 - ₹25,000</option>
+                        <option value="25000-50000">₹25,000 - ₹50,000</option>
+                        <option value="50000+">Above ₹50,000</option>
+                    </select>
+                </div>
+
+                <!-- Bedrooms Filter -->
+                <div class="col-lg-2 col-md-4">
+                    <label for="filter-rooms" class="form-label form-label-custom"><i class="fa-solid fa-bed me-1"></i> Bedrooms</label>
+                    <select id="filter-rooms" class="form-select form-control-custom">
+                        <option value="any">Any BHK</option>
+                        <option value="1">1 Bedroom</option>
+                        <option value="2">2 Bedrooms</option>
+                        <option value="3">3 Bedrooms</option>
+                        <option value="4+">4+ Bedrooms</option>
+                    </select>
+                </div>
+
+                <!-- Sorting Option -->
+                <div class="col-lg-2 col-md-12">
+                    <label for="sort-select" class="form-label form-label-custom"><i class="fa-solid fa-arrow-down-wide-short me-1"></i> Sort By</label>
+                    <select id="sort-select" class="form-select form-control-custom">
+                        <option value="latest">Latest Listing</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Main Listing Section -->
+<section class="py-5 mt-4">
+    <div class="container">
+        
+        <!-- Featured Properties Carousel/Section -->
+        {% if featured_houses %}
+        <div class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Featured Properties</h2>
+                    <p class="text-muted mb-0">Handpicked premium properties matching high quality standards.</p>
+                </div>
+            </div>
+            <div class="row g-4">
+                {% for house in featured_houses %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="property-card">
+                        <div class="card-img-wrapper">
+                            <span class="property-badge"><i class="fa-solid fa-star me-1"></i> Featured</span>
+                            <span class="property-type">{{ house.house_type }}</span>
+                            <img src="{{ url_for('static', filename='uploads/' + house.image) if house.image else 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80' }}" alt="{{ house.title }}">
+                        </div>
+                        <div class="card-body-custom">
+                            <div class="property-price">₹{{ "{:,.0f}".format(house.price) }}<span>/month</span></div>
+                            <h4 class="property-title">{{ house.title }}</h4>
+                            <div class="property-location">
+                                <i class="fa-solid fa-location-dot text-primary-custom" style="color: #2563eb !important;"></i> {{ house.location }}
+                            </div>
+                            <div class="property-specs">
+                                <div class="spec-item"><i class="fa-solid fa-bed"></i> {{ house.bedrooms }} Beds</div>
+                                <div class="spec-item"><i class="fa-solid fa-bath"></i> {{ house.bathrooms }} Baths</div>
+                                <div class="spec-item"><i class="fa-solid fa-ruler-combined"></i> {{ house.area_sqft }} sqft</div>
+                            </div>
+                            <div class="mt-4">
+                                <a href="{{ url_for('house_details', house_id=house.id) }}" class="btn btn-primary-custom w-100">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- All Listings / Search Results -->
+        <div>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Available Rental Properties</h2>
+                    <p class="text-muted mb-0">Browse and filter from all properties listed by owners.</p>
+                </div>
+            </div>
+
+            <!-- Grid Container for Live Filter JS -->
+            <div class="row g-4" id="properties-container">
+                {% for house in all_houses %}
+                <!-- Note: Data attributes are used for instant JS search and filtering -->
+                <div class="col-lg-4 col-md-6 property-card-col" 
+                     data-id="{{ house.id }}"
+                     data-title="{{ house.title|lower }}" 
+                     data-location="{{ house.location|lower }}" 
+                     data-type="{{ house.house_type }}"
+                     data-price="{{ house.price }}"
+                     data-rooms="{{ house.bedrooms }}">
+                    <div class="property-card">
+                        <div class="card-img-wrapper">
+                            {% if house.id in featured_ids %}
+                                <span class="property-badge"><i class="fa-solid fa-star me-1"></i> Featured</span>
+                            {% else %}
+                                <span class="property-badge bg-dark"><i class="fa-solid fa-circle-check me-1"></i> Verified</span>
+                            {% endif %}
+                            <span class="property-type">{{ house.house_type }}</span>
+                            <img src="{{ url_for('static', filename='uploads/' + house.image) if house.image else 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80' }}" alt="{{ house.title }}">
+                        </div>
+                        <div class="card-body-custom">
+                            <div class="property-price">₹{{ "{:,.0f}".format(house.price) }}<span>/month</span></div>
+                            <h4 class="property-title" title="{{ house.title }}">{{ house.title }}</h4>
+                            <div class="property-location">
+                                <i class="fa-solid fa-location-dot text-primary-custom" style="color: #2563eb !important;"></i> {{ house.location }}
+                            </div>
+                            <div class="property-specs">
+                                <div class="spec-item"><i class="fa-solid fa-bed"></i> {{ house.bedrooms }} BHK</div>
+                                <div class="spec-item"><i class="fa-solid fa-bath"></i> {{ house.bathrooms }} Baths</div>
+                                <div class="spec-item"><i class="fa-solid fa-ruler-combined"></i> {{ house.area_sqft }} sqft</div>
+                            </div>
+                            <div class="mt-4">
+                                <a href="{{ url_for('house_details', house_id=house.id) }}" class="btn btn-outline-custom w-100">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Empty Search Results State -->
+            <div id="no-results" class="text-center py-5 d-none">
+                <i class="fa-solid fa-house-chimney-crack text-muted mb-3" style="font-size: 3.5rem;"></i>
+                <h4>No Properties Match Your Criteria</h4>
+                <p class="text-muted">Try adjusting your filters, search term, or range parameters.</p>
+                <button onclick="document.getElementById('filter-form').reset(); document.getElementById('search-input').dispatchEvent(new Event('input'));" class="btn btn-primary-custom mt-2">Reset Filters</button>
+            </div>
+
+            <!-- Pagination Container -->
+            <div id="pagination-container" class="mt-3"></div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/search.js') }}"></script>
+{% endblock %}

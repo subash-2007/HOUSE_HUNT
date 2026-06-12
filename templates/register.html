@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Create an Account - HomeHunt{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light" style="min-height: 80vh; display: flex; align-items: center;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-success text-white rounded-circle mb-3" style="width: 70px; height: 70px; font-size: 2rem;">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <h2 class="fw-bold">Join HomeHunt Today</h2>
+                    <p class="text-muted">Create a free account to unlock property details and contact owners.</p>
+                </div>
+
+                <div class="form-card p-4">
+                    <form action="{{ url_for('register') }}{% if request.args.get('next') %}?next={{ request.args.get('next')|urlencode }}{% endif %}" method="POST" id="register-form" class="needs-validation" novalidate>
+                        
+                        <div class="mb-3">
+                            <label for="name" class="form-label form-label-custom">Full Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-signature text-muted"></i></span>
+                                <input type="text" class="form-control form-control-custom border-start-0 ps-0" id="name" name="name" required placeholder="John Doe">
+                            </div>
+                            <div class="invalid-feedback">Please enter your name.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label form-label-custom">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-envelope text-muted"></i></span>
+                                <input type="email" class="form-control form-control-custom border-start-0 ps-0" id="email" name="email" required placeholder="john@example.com">
+                            </div>
+                            <div class="invalid-feedback">Please enter a valid email address.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label form-label-custom">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-key text-muted"></i></span>
+                                <input type="password" class="form-control form-control-custom border-start-0 ps-0" id="password" name="password" required minlength="6" placeholder="At least 6 characters">
+                            </div>
+                            <div class="invalid-feedback">Password must be at least 6 characters long.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="confirm_password" class="form-label form-label-custom">Confirm Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-lock text-muted"></i></span>
+                                <input type="password" class="form-control form-control-custom border-start-0 ps-0" id="confirm_password" name="confirm_password" required placeholder="Re-type password">
+                            </div>
+                            <div class="invalid-feedback" id="confirm-feedback">Please confirm your password.</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary-custom w-100 py-2.5">
+                            <i class="fa-solid fa-user-plus me-2"></i> Register Account
+                        </button>
+                    </form>
+                    
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <p class="mb-0">Already have an account? <a href="{{ url_for('login') }}{% if request.args.get('next') %}?next={{ request.args.get('next')|urlencode }}{% endif %}" class="fw-bold text-primary">Log In Here</a></p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (() => {
+        'use strict'
+        const form = document.getElementById('register-form')
+        const password = document.getElementById('password')
+        const confirm_password = document.getElementById('confirm_password')
+        const confirm_feedback = document.getElementById('confirm-feedback')
+
+        form.addEventListener('submit', event => {
+            let valid = true
+
+            // Password matching validation
+            if (password.value !== confirm_password.value) {
+                confirm_password.setCustomValidity("Passwords do not match")
+                confirm_feedback.textContent = "Passwords do not match."
+                valid = false
+            } else {
+                confirm_password.setCustomValidity("")
+            }
+
+            if (!form.checkValidity() || !valid) {
+                event.preventDefault()
+                event.stopPropagation()
+            }
+            form.classList.add('was-validated')
+        }, false)
+
+        confirm_password.addEventListener('input', () => {
+            if (password.value === confirm_password.value) {
+                confirm_password.setCustomValidity("")
+            } else {
+                confirm_password.setCustomValidity("Passwords do not match")
+            }
+        })
+    })()
+</script>
+{% endblock %}

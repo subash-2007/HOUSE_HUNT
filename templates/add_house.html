@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Add New Property - Admin Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        
+        <!-- Sidebar Navigation -->
+        <div class="col-md-3 col-lg-2 px-0 bg-dark admin-sidebar">
+            <div class="px-3 mb-4">
+                <h5 class="text-white fw-bold mb-0"><i class="fa-solid fa-user-shield me-2"></i>Admin Dashboard</h5>
+                <small class="text-white-50">Logged in as admin</small>
+            </div>
+            <ul class="nav flex-column px-2">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin_dashboard') }}">
+                        <i class="fa-solid fa-house-laptop"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('add_house') }}">
+                        <i class="fa-solid fa-square-plus"></i> Add New House
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin_enquiries') }}">
+                        <i class="fa-solid fa-message"></i> Enquiries
+                    </a>
+                </li>
+                <li class="nav-item mt-4 border-top pt-3">
+                    <a class="nav-link text-warning" href="{{ url_for('admin_logout') }}">
+                        <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="col-md-9 col-lg-10 py-4 px-md-4 bg-light">
+            
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary py-2 px-3">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <div>
+                    <h1 class="fw-bold mb-1">Add New Rental Property</h1>
+                    <p class="text-muted mb-0">Fill in the fields to post a verified rental property to the home catalog.</p>
+                </div>
+            </div>
+
+            <!-- Add House Form Card -->
+            <div class="bg-white border rounded-3 shadow-sm p-4">
+                <form action="{{ url_for('add_house') }}" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+                    
+                    <div class="row g-4">
+                        
+                        <!-- Title -->
+                        <div class="col-md-8">
+                            <label for="title" class="form-label form-label-custom">House Title</label>
+                            <input type="text" class="form-control form-control-custom" id="title" name="title" required placeholder="Luxury 3 BHK Villa with Garden">
+                            <div class="invalid-feedback">Please enter a property title.</div>
+                        </div>
+
+                        <!-- House Type -->
+                        <div class="col-md-4">
+                            <label for="house_type" class="form-label form-label-custom">House Type</label>
+                            <select class="form-select form-control-custom" id="house_type" name="house_type" required>
+                                <option value="" disabled selected>Select type</option>
+                                <option value="Apartment">Apartment</option>
+                                <option value="Villa">Villa</option>
+                                <option value="Independent House">Independent House</option>
+                                <option value="Studio">Studio</option>
+                            </select>
+                            <div class="invalid-feedback">Please select a house type.</div>
+                        </div>
+
+                        <!-- Location Dropdown -->
+                        <div class="col-md-4">
+                            <label for="location" class="form-label form-label-custom">Location City</label>
+                            <select class="form-select form-control-custom" id="location" name="location" required>
+                                <option value="" disabled selected>Select city</option>
+                                <option value="Salem">Salem</option>
+                                <option value="Coimbatore">Coimbatore</option>
+                                <option value="Chennai">Chennai</option>
+                                <option value="Erode">Erode</option>
+                                <option value="Madurai">Madurai</option>
+                                <option value="Trichy">Trichy</option>
+                                <option value="Tiruppur">Tiruppur</option>
+                            </select>
+                            <div class="invalid-feedback">Please select a location city.</div>
+                        </div>
+
+                        <!-- Monthly Rent -->
+                        <div class="col-md-4">
+                            <label for="price" class="form-label form-label-custom">Monthly Rent (₹)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">₹</span>
+                                <input type="number" class="form-control form-control-custom border-start-0" id="price" name="price" required min="1" placeholder="25000">
+                            </div>
+                            <div class="invalid-feedback">Please enter a valid monthly price.</div>
+                        </div>
+
+                        <!-- Area in SqFt -->
+                        <div class="col-md-4">
+                            <label for="area_sqft" class="form-label form-label-custom">Area (Sq Ft)</label>
+                            <input type="number" class="form-control form-control-custom" id="area_sqft" name="area_sqft" required min="1" placeholder="1800">
+                            <div class="invalid-feedback">Please enter the area.</div>
+                        </div>
+
+                        <!-- Bedrooms -->
+                        <div class="col-md-6 col-sm-6">
+                            <label for="bedrooms" class="form-label form-label-custom">Bedrooms Count</label>
+                            <input type="number" class="form-control form-control-custom" id="bedrooms" name="bedrooms" required min="1" max="10" placeholder="3">
+                            <div class="invalid-feedback">Please enter count of bedrooms.</div>
+                        </div>
+
+                        <!-- Bathrooms -->
+                        <div class="col-md-6 col-sm-6">
+                            <label for="bathrooms" class="form-label form-label-custom">Bathrooms Count</label>
+                            <input type="number" class="form-control form-control-custom" id="bathrooms" name="bathrooms" required min="1" max="10" placeholder="2">
+                            <div class="invalid-feedback">Please enter count of bathrooms.</div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="col-12">
+                            <label for="description" class="form-label form-label-custom">Full Description</label>
+                            <textarea class="form-control form-control-custom" id="description" name="description" rows="5" required placeholder="Describe the house environment, accessibility, landmark details..."></textarea>
+                            <div class="invalid-feedback">Please enter property description details.</div>
+                        </div>
+
+                        <!-- Amenities (Checkboxes) -->
+                        <div class="col-12">
+                            <label class="form-label form-label-custom d-block mb-3">Amenities Available</label>
+                            <div class="row g-3">
+                                {% set default_amenities = ['WiFi', 'Car Parking', 'Swimming Pool', 'Gymnasium', 'Power Backup', '24/7 Security', 'Air Conditioning', 'Modular Kitchen', 'Balcony', 'Geyser', 'Water Supply'] %}
+                                {% for amenity in default_amenities %}
+                                <div class="col-6 col-sm-4 col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="amenities[]" value="{{ amenity }}" id="amenity_{{ loop.index }}">
+                                        <label class="form-check-label" for="amenity_{{ loop.index }}">
+                                            {{ amenity }}
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Main Image File -->
+                        <div class="col-md-6">
+                            <label for="image" class="form-label form-label-custom">Main Listing Image (Banner)</label>
+                            <input type="file" class="form-control form-control-custom" id="image" name="image" required accept="image/*" onchange="previewImage(this, 'main-preview')">
+                            <div class="invalid-feedback">Please select a main cover image.</div>
+                            <div class="img-preview-container">
+                                <div class="img-preview-wrapper d-none" id="main-preview-container">
+                                    <img id="main-preview" src="#" alt="Main preview">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Gallery Images Files -->
+                        <div class="col-md-6">
+                            <label for="gallery" class="form-label form-label-custom">Additional Gallery Images (Multiple)</label>
+                            <input type="file" class="form-control form-control-custom" id="gallery" name="gallery[]" accept="image/*" multiple onchange="previewMultipleImages(this, 'gallery-previews')">
+                            <div class="img-preview-container" id="gallery-previews"></div>
+                            <small class="text-muted">You can select multiple files together.</small>
+                        </div>
+
+                    </div>
+
+                    <div class="mt-5 border-top pt-4 text-end">
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-light py-2.5 px-4 me-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary-custom py-2.5 px-5">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> Save Property
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Validation activation bootstrap
+    (() => {
+        'use strict'
+        const forms = document.querySelectorAll('.needs-validation')
+        Array.from(forms).forEach(form => {
+            form.addEventListener('submit', event => {
+                if (!form.checkValidity()) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                }
+                form.classList.add('was-validated')
+            }, false)
+        })
+    })()
+
+    // Single image preview
+    function previewImage(input, previewId) {
+        const preview = document.getElementById(previewId);
+        const container = document.getElementById(previewId + '-container');
+        
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                container.classList.remove('d-none');
+            }
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            preview.src = '#';
+            container.classList.add('d-none');
+        }
+    }
+
+    // Multiple image previews
+    function previewMultipleImages(input, containerId) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = ''; // Clear existing
+        
+        if (input.files) {
+            Array.from(input.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'img-preview-wrapper';
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    wrapper.appendChild(img);
+                    container.appendChild(wrapper);
+                }
+                reader.readAsDataURL(file);
+            });
+        }
+    }
+</script>
+{% endblock %}
